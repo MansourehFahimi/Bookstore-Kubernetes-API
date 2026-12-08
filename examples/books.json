@@ -1,0 +1,21 @@
+[
+  {
+    "isbn": "9780000000001",
+    "title": "Field Notes from the Northern Observatory",
+    "price": 12.5,
+    "category": "Science",
+    "coverPhoto": "https://example.com/observatory.jpg",
+    "year": 2025,
+    "page": 144,
+    "description": "A fictional catalog example.",
+    "author": {
+      "identityNo": "demo-01",
+      "firstName": "Riley",
+      "lastName": "Morgan"
+    },
+    "publisher": {
+      "id": 1,
+      "name": "Demo Press"
+    }
+  }
+]

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A curated digital library powered by Flask and MongoDB">
+  <title>Mansoureh’s Digital Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#library" aria-label="Bookstore home">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span>
+        <strong>Mansoureh’s Digital Library</strong>
+        <small>A curated collection of books</small>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="#library">Library</a>
+      <a href="#api-tools">API tools</a>
+      <span class="connection" id="connection-status"><i></i> Connecting</span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">EXPLORE · DISCOVER · ORGANIZE</p>
+        <h1 id="hero-title">Discover your<br><em>next great read.</em></h1>
+        <p class="hero-text">Explore a curated collection of books, discover new titles, and manage your personal library in one place.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#library">Explore library</a>
+          <button class="button secondary" type="button" data-action="add-book">Add a book</button>
+        </div>
+      </div>
+      <aside class="hero-panel" aria-label="Database summary">
+        <div class="hero-panel-head">
+          <span>Live collection</span>
+          <span class="live-dot">Connected</span>
+        </div>
+        <div class="big-stat"><strong id="hero-book-count">—</strong><span>books currently stored</span></div>
+        <div class="mini-stats">
+          <div><strong id="hero-category-count">—</strong><span>categories</span></div>
+          <div><strong id="hero-publisher-count">—</strong><span>publishers</span></div>
+          <div><strong id="hero-year-range">—</strong><span>year range</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="library-section" id="library" aria-labelledby="library-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow dark">CURATED COLLECTION</p>
+          <h2 id="library-title">Library collection</h2>
+          <p id="result-summary">Loading books from MongoDB…</p>
+        </div>
+        <button class="button primary compact" type="button" data-action="add-book">Add new book</button>
+      </div>
+
+      <div class="toolbar" aria-label="Book filters">
+        <label class="search-field">
+          <span class="sr-only">Search books</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.3-4.3m2.3-5.2a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></svg>
+          <input id="search-input" type="search" placeholder="Search title, author, ISBN or publisher">
+        </label>
+        <label class="select-field">
+          <span>Category</span>
+          <select id="category-filter"><option value="">All categories</option></select>
+        </label>
+        <label class="select-field">
+          <span>Sort by</span>
+          <select id="sort-select">
+            <option value="title-asc">Title A–Z</option>
+            <option value="year-desc">Newest year</option>
+            <option value="price-asc">Lowest price</option>
+            <option value="price-desc">Highest price</option>
+          </select>
+        </label>
+        <div class="view-switch" role="group" aria-label="View mode">
+          <button class="active" type="button" data-view="grid" aria-pressed="true" title="Grid view">▦</button>
+          <button type="button" data-view="list" aria-pressed="false" title="List view">☷</button>
+        </div>
+      </div>
+
+      <div class="book-grid" id="book-list" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <strong>No books match these filters.</strong>
+        <span>Try a different search or reset the filters.</span>
+        <button class="text-button" type="button" id="reset-filters">Reset filters</button>
+      </div>
+      <div class="load-more-wrap"><button class="button secondary dark" id="load-more" type="button" hidden>Show more books</button></div>
+    </section>
+
+    <section class="api-section" id="api-tools" aria-labelledby="api-title">
+      <div class="api-intro">
+        <p class="eyebrow">COPY-READY COMMANDS</p>
+        <h2 id="api-title">API command center</h2>
+        <p>Choose an operation, customize the request, and copy a ready-to-run cURL command. Library actions above use the same live REST API.</p>
+        <label class="endpoint-field">
+          <span>Target ISBN</span>
+          <input id="command-isbn" value="9780000000002" inputmode="numeric">
+        </label>
+      </div>
+      <div class="command-list">
+        <article class="command-card active" data-command="get">
+          <button type="button" class="command-header" aria-expanded="true">
+            <span><b class="method get">GET</b> Read one book</span><span>−</span>
+          </button>
+          <div class="command-body">
+            <code id="command-get"></code>
+            <button class="copy-button" type="button" data-copy="command-get">Copy command</button>
+          </div>
+        </article>
+        <article class="command-card" data-command="post">
+          <button type="button" class="command-header" aria-expanded="false">
+            <span><b class="method post">POST</b> Insert a book</span><span>+</span>
+          </button>
+          <div class="command-body" hidden>
+            <code id="command-post"></code>
+            <button class="copy-button" type="button" data-copy="command-post">Copy command</button>
+          </div>
+        </article>
+        <article class="command-card" data-command="patch">
+          <button type="button" class="command-header" aria-expanded="false">
+            <span><b class="method patch">PATCH</b> Update book price</span><span>+</span>
+          </button>
+          <div class="command-body" hidden>
+            <code id="command-patch"></code>
+            <button class="copy-button" type="button" data-copy="command-patch">Copy command</button>
+          </div>
+        </article>
+        <article class="command-card" data-command="delete">
+          <button type="button" class="command-header" aria-expanded="false">
+            <span><b class="method delete">DELETE</b> Remove a book</span><span>+</span>
+          </button>
+          <div class="command-body" hidden>
+            <code id="command-delete"></code>
+            <button class="copy-button" type="button" data-copy="command-delete">Copy command</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>AIN3003 Project Option 1</span>
+    <span>Mansoureh Fahimi</span>
+  </footer>
+
+  <dialog id="book-dialog" class="modal">
+    <form method="dialog" id="book-form">
+      <div class="modal-head">
+        <div><p class="eyebrow dark" id="form-kicker">NEW RECORD</p><h2 id="form-title">Add a book</h2></div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button>
+      </div>
+      <div class="form-grid">
+        <label class="wide"><span>Title *</span><input name="title" required placeholder="Book title"></label>
+        <label><span>ISBN *</span><input name="isbn" required placeholder="ISBN-10 or ISBN-13"></label>
+        <label><span>Category</span><input name="category" placeholder="e.g. IT"></label>
+        <label><span>Price</span><input name="price" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        <label><span>Publication year</span><input name="year" type="number" min="1" placeholder="2026"></label>
+        <label><span>Pages</span><input name="page" type="number" min="1" placeholder="320"></label>
+        <label><span>Publisher</span><input name="publisherName" placeholder="Publisher name"></label>
+        <label><span>Publisher ID</span><input name="publisherId" type="number" min="1" placeholder="1"></label>
+        <label><span>Author first name</span><input name="authorFirst" placeholder="First name"></label>
+        <label><span>Author last name</span><input name="authorLast" placeholder="Last name"></label>
+        <label><span>Author ID</span><input name="authorId" placeholder="Identity number"></label>
+        <label class="wide"><span>Verified cover image URL</span><input name="coverPhoto" inputmode="url" placeholder="https://example.com/book-cover.jpg"><small class="field-hint">Use a direct image URL. Leave blank to show the library placeholder.</small></label>
+        <label class="wide"><span>Book summary</span><textarea name="description" rows="4" placeholder="Add a short description or abstract of the book"></textarea></label>
+      </div>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="modal-actions">
+        <button class="button secondary dark" type="button" data-close-dialog>Cancel</button>
+        <button class="button primary" id="save-book" type="submit">Create book</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="details-dialog" class="modal details-modal">
+    <article>
+      <button class="icon-button details-close" type="button" data-close-details aria-label="Close">×</button>
+      <div class="details-layout">
+        <div class="details-cover" id="details-cover"></div>
+        <div class="details-content">
+          <p class="eyebrow dark" id="details-category">BOOK DETAILS</p>
+          <h2 id="details-title">Book title</h2>
+          <p class="details-author" id="details-author"></p>
+          <div class="details-facts" id="details-facts"></div>
+          <h3>About this book</h3>
+          <p class="details-description" id="details-description"></p>
+          <p class="summary-source" id="summary-source" hidden></p>
+          <div class="modal-actions details-actions">
+            <button class="button secondary dark" type="button" data-details-edit>Edit book</button>
+            <button class="button danger subtle-danger" type="button" data-details-delete>Delete book</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </dialog>
+
+  <dialog id="delete-dialog" class="modal small-modal">
+    <form method="dialog" id="delete-form">
+      <div class="danger-icon" aria-hidden="true">!</div>
+      <h2>Delete this book?</h2>
+      <p id="delete-message">This record will be removed from MongoDB.</p>
+      <div class="modal-actions centered">
+        <button class="button secondary dark" type="button" data-close-delete>Cancel</button>
+        <button class="button danger" type="submit">Delete book</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
