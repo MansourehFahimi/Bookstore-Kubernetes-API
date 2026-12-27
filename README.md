@@ -31,6 +31,7 @@ flowchart TD
         H -.-> F
     end
     D -.-> I["Open Library · optional lookup"]
+    style K fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:5 4
 ```
 
 The browser interface and REST API are served by the same Flask application. The API communicates with MongoDB through its internal Kubernetes Service. A PersistentVolumeClaim provides storage for the database across Pod replacements; the verification procedure is documented in the testing guide.
